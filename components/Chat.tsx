@@ -11,6 +11,7 @@ import {
   Bell,
   Bot,
   Calendar,
+  CalendarCheck,
   Check,
   ChevronDown,
   CircleCheck,
@@ -49,6 +50,7 @@ import {
 import { useTheme } from 'next-themes';
 import { AnimatePresence, motion } from 'motion/react';
 import MemberModal, { Member } from './MemberModal';
+import AttendanceTracker from './AttendanceTracker';
 import BillModal from './BillModal';
 import DietPlanModal, { DietPlanData } from './DietPlanModal';
 import WorkoutPlanModal, { WorkoutPlanData } from './WorkoutPlanModal';
@@ -92,7 +94,7 @@ type Message = {
   workoutPlan?: WorkoutPlanData;
 };
 
-type ActiveView = 'dashboard' | 'chat' | 'members' | 'payments' | 'reminders' | 'analytics' | 'plans';
+type ActiveView = 'dashboard' | 'chat' | 'members' | 'attendance' | 'payments' | 'reminders' | 'analytics' | 'plans';
 type PlanKind = 'diet' | 'workout';
 
 type DietPlanForm = {
@@ -149,6 +151,7 @@ type NavItem = {
 const NAV_ITEMS: NavItem[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'members', label: 'Members', icon: Users },
+  { id: 'attendance', label: 'Attendance', icon: CalendarCheck },
   { id: 'payments', label: 'Payments', icon: CreditCard },
   { id: 'reminders', label: 'Reminders', icon: Bell },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
@@ -2514,6 +2517,16 @@ Return a weekly schedule with days, focus areas, exercises, sets, reps, rest per
   const renderContent = () => {
     if (activeView === 'chat') return renderChat();
     if (activeView === 'members') return renderMembers();
+    if (activeView === 'attendance') {
+      return (
+        <AttendanceTracker
+          getAuthHeaders={getAuthHeaders}
+          gymName={gymName || userId}
+          members={members}
+          onToast={setToast}
+        />
+      );
+    }
     if (activeView === 'payments') return renderPayments();
     if (activeView === 'reminders') return renderReminders();
     if (activeView === 'analytics') return renderAnalytics();
@@ -2525,6 +2538,7 @@ Return a weekly schedule with days, focus areas, exercises, sets, reps, rest per
     dashboard: 'Dashboard',
     chat: 'AI Tools',
     members: 'Members',
+    attendance: 'Attendance',
     payments: 'Payments',
     reminders: 'Reminders',
     analytics: 'Analytics',
